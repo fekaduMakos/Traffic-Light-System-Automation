@@ -196,8 +196,9 @@
         </div>
       </div>
 
-      <div class="card monitor-card">
+      <div class="card monitor-card" id="monitorCard">
         <h3>Live Intersection Monitor (4-Way)</h3>
+        <p class="monitor-info emergency-banner hidden" id="mEmergencyBanner"></p>
         <div class="intersection-grid">
           <div class="dir-light"><h4>North</h4><div id="nRed" class="lamp red"></div><div id="nYel" class="lamp yellow"></div><div id="nGrn" class="lamp green"></div></div>
           <div class="dir-light"><h4>South</h4><div id="sRed" class="lamp red"></div><div id="sYel" class="lamp yellow"></div><div id="sGrn" class="lamp green"></div></div>
@@ -321,25 +322,77 @@
 
     <!-- VIEW: EMERGENCY -->
     <!-- VIEW: EMERGENCY -->
-<section id="view-emergency" class="view hidden">
-  <div class="card">
-    <h3>Manage Emergency Priority</h3>
-    <div class="form-grid">
-      <select id="emIntersection"></select>
-      <!-- CHANGED OPTIONS HERE -->
-      <select id="emDirection">
-        <option value="NS">North & South</option>
-        <option value="EW">East & West</option>
-      </select>
-      <select id="emMovement"><option>Straight</option><option>Left</option><option>Right</option></select>
-    </div>
-    <div class="btn-row">
-      <button class="btn-red"  onclick="startEmergency()">🚨 Activate Emergency</button>
-      <button class="btn-gray" onclick="endEmergency()">End Emergency</button>
-    </div>
-    <p id="emMsg" class="hint"></p>
-  </div>
-</section>
+    <section id="view-emergency" class="view hidden">
+      <div class="card">
+        <h3>Manage Emergency Priority</h3>
+        <p class="hint" style="text-align:left; margin-bottom:14px;">
+          Select an emergency direction (only that direction turns <b>Green</b> while all other directions turn <b>Red</b>) or choose <b>All Red</b> to halt all 4 directions for the emergency time.
+        </p>
+
+        <div class="em-quick-dirs" id="emQuickDirs">
+          <button type="button" class="em-dir-btn" data-dir="N" onclick="selectEmergencyDir('N')">⬆️ North Green</button>
+          <button type="button" class="em-dir-btn" data-dir="S" onclick="selectEmergencyDir('S')">⬇️ South Green</button>
+          <button type="button" class="em-dir-btn" data-dir="E" onclick="selectEmergencyDir('E')">➡️ East Green</button>
+          <button type="button" class="em-dir-btn active" data-dir="W" onclick="selectEmergencyDir('W')">⬅️ West Green</button>
+          <button type="button" class="em-dir-btn em-dir-allred" data-dir="ALL_RED" onclick="selectEmergencyDir('ALL_RED')">🛑 All Red</button>
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div>
+            <label for="emIntersection">Intersection</label>
+            <select id="emIntersection"></select>
+          </div>
+          <div>
+            <label for="emDirection">Emergency Direction</label>
+            <select id="emDirection" onchange="updateEmergencyPreview()">
+              <option value="N">North (N Green — S, E, W Red)</option>
+              <option value="S">South (S Green — N, E, W Red)</option>
+              <option value="E">East (E Green — N, S, W Red)</option>
+              <option value="W" selected>West (W Green — N, S, E Red)</option>
+              <option value="ALL_RED">All Red (N, S, E, W All Red)</option>
+            </select>
+          </div>
+          <div>
+            <label for="emMovement">Vehicle Movement</label>
+            <select id="emMovement"><option>Straight</option><option>Left</option><option>Right</option><option>Stop All</option></select>
+          </div>
+          <div>
+            <label for="emDuration">Emergency Time (s) <span id="emMaxHint" class="em-max-hint"></span></label>
+            <input id="emDuration" type="number" min="5" max="60" value="60"/>
+          </div>
+        </div>
+
+        <div class="em-time-presets">
+          <span>Quick Time:</span>
+          <button type="button" onclick="setEmergencyDuration(15)">15s</button>
+          <button type="button" onclick="setEmergencyDuration(30)">30s</button>
+          <button type="button" onclick="setEmergencyDuration(45)">45s</button>
+          <button type="button" onclick="setEmergencyDuration(60)">60s</button>
+        </div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="btn-red"  onclick="startEmergency()">🚨 Activate Emergency</button>
+          <button class="btn-gray" onclick="endEmergency()">End Emergency</button>
+        </div>
+        <p id="emMsg" class="hint" style="text-align:left;"></p>
+      </div>
+
+      <div class="card">
+        <div class="em-live-header">
+          <h3 id="emPreviewTitle">Signal Preview &amp; Emergency Timer</h3>
+          <span id="emStatusBadge" class="pill">Idle (Fixed Cycle)</span>
+        </div>
+        <div class="em-preview-grid">
+          <div class="em-light-box" id="emBoxN"><span>North</span><b id="emStatusN">–</b></div>
+          <div class="em-light-box" id="emBoxS"><span>South</span><b id="emStatusS">–</b></div>
+          <div class="em-light-box" id="emBoxE"><span>East</span><b id="emStatusE">–</b></div>
+          <div class="em-light-box" id="emBoxW"><span>West</span><b id="emStatusW">–</b></div>
+        </div>
+        <p class="monitor-info" style="margin-top:14px;">
+          Active Mode: <b id="emLiveMode">–</b> · Remaining Time: <b id="emCountdown">–</b> s
+        </p>
+      </div>
+    </section>
 
     <!-- VIEW: REPORTS -->
     <section id="view-reports" class="view hidden">
